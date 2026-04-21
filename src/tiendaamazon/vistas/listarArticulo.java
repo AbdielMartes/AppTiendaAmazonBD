@@ -4,6 +4,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JOptionPane;
 import tiendaamazon.dao.ArticuloDAO;
 import tiendaamazon.dto.ArticuloDTO;
 /**
@@ -21,13 +22,13 @@ public class listarArticulo extends javax.swing.JInternalFrame {
     }
 
     private void LlenarListado() {
-        String[] columnas = {"Id", "Nombre", "Descripción", "Precio", "Existencias"};
+        String[] columnas = {"Id", "Nombre", "Descripción", "Precio", "Existencias","Actualizar","Eliminar"};
         List lista;
         int fila = 0;
 
         try {
             lista = dao.listarCompleto();
-            Object[][] data = new Object[lista.size()][5];
+            Object[][] data = new Object[lista.size()][7];
             
             Iterator it = lista.iterator();
             while (it.hasNext()) {
@@ -37,6 +38,8 @@ public class listarArticulo extends javax.swing.JInternalFrame {
                 data[fila][2] = dt.getDescripcion();
                 data[fila][3] = dt.getPrecio();
                 data[fila][4] = dt.getExistencias();
+                data[fila][5] = "Actualizar";
+                data[fila][6] = "Eliminar";
                 fila++;
             }
             tablaListaArticulo.setModel(new javax.swing.table.DefaultTableModel(data, columnas));
@@ -68,6 +71,11 @@ public class listarArticulo extends javax.swing.JInternalFrame {
                 "ID", "Nombre", "Descripcion", "Precio", "Existencias"
             }
         ));
+        tablaListaArticulo.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tablaListaArticuloMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tablaListaArticulo);
 
         btnSalir.setText("Salir");
@@ -127,6 +135,40 @@ public class listarArticulo extends javax.swing.JInternalFrame {
     private void btnSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirActionPerformed
         setVisible(false);
     }//GEN-LAST:event_btnSalirActionPerformed
+
+    private void tablaListaArticuloMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablaListaArticuloMouseClicked
+        // TODO add your handling code here:
+        dt.setIdarticulo(Integer.parseInt(tablaListaArticulo.getValueAt(tablaListaArticulo.getSelectedRow(), 0).toString()));
+        dt.setNombre(tablaListaArticulo.getValueAt(tablaListaArticulo.getSelectedRow(),1).toString());
+        dt.setDescripcion(tablaListaArticulo.getValueAt(tablaListaArticulo.getSelectedRow(), 2).toString());
+        dt.setPrecio(Double.parseDouble(tablaListaArticulo.getValueAt(tablaListaArticulo.getSelectedRow(), 3).toString()));
+        dt.setExistencias(Integer.parseInt(tablaListaArticulo.getValueAt(tablaListaArticulo.getSelectedRow(), 4).toString()));
+        
+        //Actualizar
+        if(tablaListaArticulo.getSelectedColumn() == 5){
+            if(JOptionPane.showConfirmDialog(this,"Desea actualizar los datos del producto seleccionado",
+                    "Actualizar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                try{
+                    dao.actualizar(dt);
+                }catch(Exception e){
+                    Logger.getLogger(listarArticulo.class.getName()).log(Level.SEVERE,null,e);
+                }
+            }
+        }
+        
+        //Eliminar
+        if(tablaListaArticulo.getSelectedColumn() == 6 ){
+            if(JOptionPane.showConfirmDialog(this,"Desea eliminar el producto seleccionado",
+                    "Eliminar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                try{
+                    dao.eliminar(dt);
+                    LlenarListado();
+                }catch(Exception e){
+                    Logger.getLogger(listarArticulo.class.getName()).log(Level.SEVERE, null, e);
+                }
+            }
+        }
+    }//GEN-LAST:event_tablaListaArticuloMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
