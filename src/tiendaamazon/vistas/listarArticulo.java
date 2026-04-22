@@ -24,7 +24,7 @@ public class listarArticulo extends javax.swing.JInternalFrame {
     private void LlenarListado() {
         String[] columnas = {"Id", "Nombre", "Descripción", "Precio", "Existencias","Actualizar","Eliminar"};
         List lista;
-        int fila = 0;
+        int fila = -1;
 
         try {
             lista = dao.listarCompleto();
@@ -33,6 +33,7 @@ public class listarArticulo extends javax.swing.JInternalFrame {
             Iterator it = lista.iterator();
             while (it.hasNext()) {
                 dt = (ArticuloDTO) it.next();
+                fila++;
                 data[fila][0] = dt.getIdarticulo();
                 data[fila][1] = dt.getNombre();
                 data[fila][2] = dt.getDescripcion();
@@ -40,7 +41,7 @@ public class listarArticulo extends javax.swing.JInternalFrame {
                 data[fila][4] = dt.getExistencias();
                 data[fila][5] = "Actualizar";
                 data[fila][6] = "Eliminar";
-                fila++;
+                
             }
             tablaListaArticulo.setModel(new javax.swing.table.DefaultTableModel(data, columnas));
             
@@ -150,6 +151,7 @@ public class listarArticulo extends javax.swing.JInternalFrame {
                     "Actualizar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
                 try{
                     dao.actualizar(dt);
+                    LlenarListado();
                 }catch(Exception e){
                     Logger.getLogger(listarArticulo.class.getName()).log(Level.SEVERE,null,e);
                 }
